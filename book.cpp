@@ -98,6 +98,9 @@ double readingTime(int pages, int pages_per_day) {
 bool isOlder(const Book& first, const Book& second) {
     return first.year() < second.year();
 }
+bool compareByYear(const Book& a, const Book& b) {
+    return a.year() < b.year();
+}
 void swap_titles_by_balue(Book b1, Book b2) {
     std::string tmp = b1.title();
     b1.updateTitle(b2.title());

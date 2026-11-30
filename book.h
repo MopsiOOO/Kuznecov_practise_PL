@@ -33,6 +33,8 @@ private:
     bool is_available_;
 };
 
+bool compareByYear(const Book& a, const Book& b);
+
 void swap_titles_by_balue(Book b1, Book b2);
 void swap_titles_by_reference(Book& b1, Book& b2);
 bool is_older(const Book& b1, const Book& b2);
