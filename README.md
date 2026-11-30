@@ -19,12 +19,24 @@
 | `practise-6` | Класс `Vector2D`: перегрузка методов и операторов | `vector2d.cpp` |
 | `practise-7` | Абстрактные классы: `Shape` → `Circle`, `Rectangle`, `Triangle`; `Vector3D` | `shape.cpp`, `circle.cpp`, `rectangle.cpp`, `triangle.cpp`, `vector2d.cpp`, `vector3d.cpp` |
 | `practise-8` | `std::array` и `std::vector`: класс `Library` с динамическим хранилищем | `book.cpp`, `library.cpp` |
+| `practise-9` | Алгоритмы STL: сортировка, поиск и удаление по условию в `Library` | `book.cpp`, `library.cpp` |
 
 ## Проверки
 
 В разделе **Actions** репозитория GitHub Actions автоматически собирает
-демонстрационную программу каждой ветки при пуше. Если код не компилируется,
-workflow отмечается как неуспешный.
+и запускает демонстрационную программу каждой ветки при пуше. Если код не
+компилируется, workflow отмечается как неуспешный.
+
+Для ветки `main` дополнительно есть unit-тесты класса `Book`
+(`tests/test_book.cpp`): workflow **Tests** собирает их, запускает и
+показывает вывод в логах. Тесты печатают строки `[PASS]`; при ошибке
+программа завершается ненулевым кодом, и workflow отмечается как
+неуспешный. Запуск вручную:
+
+```bash
+g++ -std=c++17 -Wall -Wextra -pedantic book.cpp tests/test_book.cpp -o book_tests
+./book_tests
+```
 
 ## Как скачать и запустить проект
 
