@@ -1,0 +1,4 @@
+g++ -std=c++17 -Wall -Wextra \
+    shape.cpp circle.cpp rectangle.cpp triangle.cpp \
+    vector2d.cpp vector3d.cpp main.cpp -o practice
+./practice
