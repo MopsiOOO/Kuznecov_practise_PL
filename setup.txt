@@ -1,0 +1,2 @@
+g++ -std=c++17 -Wall -Wextra book.cpp main.cpp -o practice
+./practice
