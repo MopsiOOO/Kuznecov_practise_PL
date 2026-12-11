@@ -2,6 +2,7 @@
 
 #include <ctime>
 #include <stdexcept>
+#include <utility>
 
 Book::Book(std::string title, std::string author, int year)
     : title_(std::move(title))
@@ -47,6 +48,10 @@ bool Book::isValidData(std::string title, std::string author, int year) {
         return false;
     }
     const std::time_t now = std::time(nullptr);
-    const int current_year = std::localtime(&now)->tm_year + 1900;
+    const std::tm* local_time = std::localtime(&now);
+    if (local_time == nullptr) {
+        throw std::runtime_error("Cannot determine the current year.");
+    }
+    const int current_year = local_time->tm_year + 1900;
     return year >= 1450 && year <= current_year;
 }

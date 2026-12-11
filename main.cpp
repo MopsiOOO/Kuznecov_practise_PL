@@ -10,6 +10,8 @@ int main() {
     std::cout << warAndPeace.getInfo() << std::endl;
     warAndPeace.checkout();
     std::cout << warAndPeace.getInfo() << std::endl;
+    warAndPeace.returnBook();
+    std::cout << warAndPeace.getInfo() << std::endl;
     std::cout << nineteenEightyFour.getInfo() << std::endl;
 
     try {
