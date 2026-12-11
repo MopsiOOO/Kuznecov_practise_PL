@@ -1,30 +1,30 @@
-name: Build and Run
+name: Practice 1 CI
 
 on:
   push:
+    branches: [practise-1]
   pull_request:
+    branches: [main, practise-1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  practice:
-    runs-on: ubuntu-latest
+  build-and-test:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        branch:
-          - main
-          - practise-2
-          - practise-3
-          - practise-4
-          - practise-5
-          - practise-6
-          - practise-7
-          - practise-8
-          - practise-9
+        os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ matrix.branch }}
-      - name: Сборка практической
-        run: g++ -std=c++17 -Wall -Wextra -pedantic *.cpp -o practice
-      - name: Запуск программы
-        run: ./practice
+      - name: Checkout current commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
