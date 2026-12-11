@@ -2,6 +2,7 @@
 #include <stdexcept>
 
 #include "book.h"
+// Создаёт книги и проверяет правила изменения их данных.
 int main() {
     try {
         Book warAndPeace("Война и мир", "Л. Толстой", 1869, 1225);
@@ -17,6 +18,7 @@ int main() {
         } catch (const std::invalid_argument& e) {
             std::cerr << "Не удалось обновить страницы: " << e.what() << std::endl;
         }
+        // Обновляем корректные данные, затем выводим сведения о книгах и время чтения.
         warAndPeace.updateTitle("Война и мир (полное издание)");
         nineteenEightyFour.updateYear(1948);
         nineteenEightyFour.updatePages(320);
@@ -36,6 +38,7 @@ int main() {
                   << nineteenEightyFour.title() << "\": "
                   << (isOlder(warAndPeace, nineteenEightyFour) ? "да" : "нет") << std::endl;
 
+        // Выдаём книгу и проверяем новый статус.
         warAndPeace.checkout();
         std::cout << formatBookInfo(warAndPeace) << std::endl;
     } catch (const std::invalid_argument& e) {
