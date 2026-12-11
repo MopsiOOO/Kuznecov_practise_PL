@@ -49,7 +49,7 @@ Title: Война и мир, Author: Л. Толстой, Year: 1869, Status: Che
 
 ## Сборка и запуск
 
-Нужны компилятор C++17 и CMake версии 3.16 или новее.
+Нужны компилятор C++17 и CMake версии 3.20 или новее.
 
 ```bash
 git clone --branch practise-1 https://github.com/MopsiOOO/Kuznecov_practise_PL.git
@@ -80,8 +80,7 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror book.cpp tests/test_book.cpp -o 
 ## Что проверяет CI
 
 Workflow [build.yml](.github/workflows/build.yml) запускается при пуше
-в `practise-1`, при pull request в `main` или `practise-1`, а также вручную
-через Actions → Practice 1 CI → Run workflow (нужно выбрать эту ветку).
+в `practise-1` и при pull request в `main` или `practise-1`.
 
 На Ubuntu с GCC и Windows с MSVC выполняются одинаковые шаги:
 
