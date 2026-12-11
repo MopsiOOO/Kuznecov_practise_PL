@@ -6,6 +6,7 @@
 #include "book.h"
 #include "library.h"
 
+// Делит сумму страниц всех книг на их количество.
 double average_pages(Book books[], int size) {
     double sum = 0;
     for (int i = 0; i < size; ++i) {
@@ -13,6 +14,7 @@ double average_pages(Book books[], int size) {
     }
     return sum / size;
 }
+// Делит сумму страниц всех книг на их количество.
 double average_pages(const std::array<Book, 5>& books) {
     double sum = 0;
     for (const Book& b : books) {
@@ -21,7 +23,9 @@ double average_pages(const std::array<Book, 5>& books) {
     return sum / books.size();
 }
 
+// Сравнивает массивы с вектором и показывает работу библиотеки.
 int main() {
+    // Считаем среднее число страниц для обычного массива.
     Book books[5] = {
         Book("War and Peace", "Leo Tolstoy", 1869, 1225),
         Book("1984", "George Orwell", 1949, 328),
@@ -43,6 +47,7 @@ int main() {
     // мусор за границей массива.
     std::cout << "average pages (C array): " << average_pages(books, 5) << std::endl;
 
+    // Сравниваем с массивом фиксированного размера и проверяем доступ через at().
     std::array<Book, 5> arr_books = {
         Book("War and Peace", "Leo Tolstoy", 1869, 1225),
         Book("1984", "George Orwell", 1949, 328),
@@ -66,6 +71,7 @@ int main() {
     // (тоже UB при неверном индексе). Поэтому .at() безопаснее.
     std::cout << "average pages (std::array): " << average_pages(arr_books) << std::endl;
 
+    // Проверяем добавление, удаление и изменение размера вектора.
     std::vector<Book> vec_books = {
         Book("War and Peace", "Leo Tolstoy", 1869, 1225),
         Book("1984", "George Orwell", 1949, 328),
@@ -96,6 +102,7 @@ int main() {
         std::cout << b.description() << std::endl;
     }
 
+    // Проверяем добавление книг в библиотеку и удаление по индексу.
     Library lib;
     lib.add(Book("War and Peace", "Leo Tolstoy", 1869, 1225));
     lib.add(Book("1984", "George Orwell", 1949, 328));
