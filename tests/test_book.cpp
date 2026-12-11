@@ -42,7 +42,7 @@ bool throwsInvalidArgument(Fn&& fn) {
 }
 
 void testConstructorAndGetters() {
-    Book book("Война и мир", "Л. Толстой", 1869);
+    const Book book("Война и мир", "Л. Толстой", 1869);
     check(book.title() == "Война и мир", "getter title() возвращает название");
     check(book.author() == "Л. Толстой", "getter author() возвращает автора");
     check(book.year() == 1869, "getter year() возвращает год");
@@ -68,7 +68,7 @@ void testCheckoutAndReturn() {
 }
 
 void testGetInfo() {
-    Book available("1984", "Д. Оруэлл", 1949);
+    const Book available("1984", "Д. Оруэлл", 1949);
     check(available.getInfo() == "Title: 1984, Author: Д. Оруэлл, Year: 1949, Status: Available",
           "getInfo() для доступной книги");
 
