@@ -3,101 +3,89 @@
 #include <cmath>
 #include <stdexcept>
 
-// Сохраняет координаты двумерного вектора.
 Vector2D::Vector2D(double x, double y)
     : x_(x)
     , y_(y)
 {
 }
-// Возвращает координату x.
 double Vector2D::x() const {
     return x_;
 }
-// Возвращает координату y.
 double Vector2D::y() const {
     return y_;
 }
-// Вычисляет длину по формуле √(x² + y²).
 double Vector2D::length() const {
     return std::sqrt(x_ * x_ + y_ * y_);
 }
 
-// Возвращает вектор, умноженный на общий коэффициент.
+// Возвращаем отдельный объект. У исходного вектора координаты сохраняются.
 Vector2D Vector2D::scale(double factor) const {
     return Vector2D(x_ * factor, y_ * factor);
 }
-// Возвращает вектор с отдельным множителем для каждой координаты.
 Vector2D Vector2D::scale(double fx, double fy) const {
     return Vector2D(x_ * fx, y_ * fy);
 }
-// Умножает обе координаты текущего вектора на коэффициент.
+// Неконстантная перегрузка меняет исходный объект и возвращает void.
+// Именно она выбирается для s.scale(5.0), когда s не const.
 void Vector2D::scale(double factor) {
     x_ *= factor;
     y_ *= factor;
 }
 
-// Сравнивает длины векторов оператором ==.
+// Сравниваем вычисленные double точным ==. Погрешность округления здесь
+// не учитывается; математически равные длины не всегда дадут true.
 bool Vector2D::operator==(const Vector2D& other) const {
     return length() == other.length();
 }
-// Сравнивает длины векторов оператором !=.
 bool Vector2D::operator!=(const Vector2D& other) const {
     return !(*this == other);
 }
-// Сравнивает длины векторов оператором <.
 bool Vector2D::operator<(const Vector2D& other) const {
     return length() < other.length();
 }
-// Сравнивает длины векторов оператором >.
 bool Vector2D::operator>(const Vector2D& other) const {
     return other < *this;
 }
-// Сравнивает длины векторов оператором <=.
 bool Vector2D::operator<=(const Vector2D& other) const {
     return !(other < *this);
 }
-// Сравнивает длины векторов оператором >=.
 bool Vector2D::operator>=(const Vector2D& other) const {
     return !(*this < other);
 }
 
-// Возвращает сумму соответствующих координат.
 Vector2D Vector2D::operator+(const Vector2D& other) const {
     return Vector2D(x_ + other.x_, y_ + other.y_);
 }
-// Возвращает разность соответствующих координат.
 Vector2D Vector2D::operator-(const Vector2D& other) const {
     return Vector2D(x_ - other.x_, y_ - other.y_);
 }
-// Возвращает координаты, умноженные на число.
 Vector2D Vector2D::operator*(double factor) const {
     return Vector2D(x_ * factor, y_ * factor);
 }
-// Делит координаты на число. При нуле выбрасывает исключение.
+// Проверяем ноль до деления обеих координат; исключение прервёт вызов
+// до создания результата, исходный вектор не меняется.
 Vector2D Vector2D::operator/(double factor) const {
     if (factor == 0) {
         throw std::invalid_argument("Division by zero");
     }
     return Vector2D(x_ / factor, y_ / factor);
 }
-// Прибавляет соответствующие координаты к текущему вектору.
+// Возвращаем ссылку на изменённый левый операнд. *this — сам объект:
+// это позволяет записать (a += b) += c без создания промежуточного вектора.
 Vector2D& Vector2D::operator+=(const Vector2D& other) {
     x_ += other.x_;
     y_ += other.y_;
     return *this;
 }
-// Вычитает соответствующие координаты из текущего вектора.
 Vector2D& Vector2D::operator-=(const Vector2D& other) {
     x_ -= other.x_;
     y_ -= other.y_;
     return *this;
 }
-// Возвращает вектор с противоположными знаками координат.
 Vector2D Vector2D::operator-() const {
     return Vector2D(-x_, -y_);
 }
 
-// Возвращает координаты, умноженные на число.
 Vector2D operator*(double factor, const Vector2D& v) {
     return Vector2D(factor * v.x_, factor * v.y_);
 }
