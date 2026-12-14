@@ -6,7 +6,9 @@
 #include "book.h"
 #include "library.h"
 
-// Делит сумму страниц всех книг на их количество.
+// Параметр Book books[] преобразуется в Book*: размер массива в него не входит.
+// Вызывающий код обязан передать верный size > 0; функция это не проверяет.
+// sum имеет тип double, поэтому среднее сохраняет дробную часть.
 double average_pages(Book books[], int size) {
     double sum = 0;
     for (int i = 0; i < size; ++i) {
@@ -14,7 +16,8 @@ double average_pages(Book books[], int size) {
     }
     return sum / size;
 }
-// Делит сумму страниц всех книг на их количество.
+// Размер 5 является частью типа std::array. Ссылка не создаёт копию массива,
+// const запрещает менять книги через этот параметр; size() берём у контейнера.
 double average_pages(const std::array<Book, 5>& books) {
     double sum = 0;
     for (const Book& b : books) {
@@ -23,9 +26,7 @@ double average_pages(const std::array<Book, 5>& books) {
     return sum / books.size();
 }
 
-// Сравнивает массивы с вектором и показывает работу библиотеки.
 int main() {
-    // Считаем среднее число страниц для обычного массива.
     Book books[5] = {
         Book("War and Peace", "Leo Tolstoy", 1869, 1225),
         Book("1984", "George Orwell", 1949, 328),
@@ -36,18 +37,8 @@ int main() {
     for (int i = 0; i < 5; ++i) {
         std::cout << books[i].description() << std::endl;
     }
-    // books[7] = Book("Fake", "Nobody", 2000, 100); // ОПАСНО: для C-style
-    // массива это не ошибка компиляции и обычно не падение, а запись по
-    // произвольному адресу за границей массива (UB). Программа может
-    // "работать", тихо портя чужие данные. std::array решает это методом
-    // .at(), который бросает std::out_of_range, а также знает свой size().
-    // size передаём вручную, потому что при передаче C-style массива в
-    // функцию он «сворачивается» в указатель и информация о размере теряется.
-    // Если забыть передать size или передать неверный, функция прочитает
-    // мусор за границей массива.
     std::cout << "average pages (C array): " << average_pages(books, 5) << std::endl;
 
-    // Сравниваем с массивом фиксированного размера и проверяем доступ через at().
     std::array<Book, 5> arr_books = {
         Book("War and Peace", "Leo Tolstoy", 1869, 1225),
         Book("1984", "George Orwell", 1949, 328),
@@ -62,16 +53,14 @@ int main() {
         std::cout << b.description() << std::endl;
     }
     try {
+        // Для пяти элементов допустимы индексы 0..4. at() проверяет границу
+        // и выбрасывает out_of_range до присваивания новой книги.
         arr_books.at(7) = Book("Fake", "Nobody", 2000, 100);
     } catch (const std::out_of_range& e) {
         std::cerr << "Поймано исключение: " << e.what() << std::endl;
     }
-    // .at() проверяет индекс и бросает std::out_of_range при выходе за
-    // границы, а operator[] работает без проверки, как у C-style массива
-    // (тоже UB при неверном индексе). Поэтому .at() безопаснее.
     std::cout << "average pages (std::array): " << average_pages(arr_books) << std::endl;
 
-    // Проверяем добавление, удаление и изменение размера вектора.
     std::vector<Book> vec_books = {
         Book("War and Peace", "Leo Tolstoy", 1869, 1225),
         Book("1984", "George Orwell", 1949, 328),
@@ -91,6 +80,8 @@ int main() {
         std::cout << b.description() << std::endl;
     }
 
+    // Сейчас осталось три книги. Рост до 5 добавит две копии Unknown;
+    // последующее resize(2) уничтожит все элементы после второго.
     vec_books.resize(5, Book("Unknown", "Unknown", 2000, 100));
     std::cout << "size после resize(5): " << vec_books.size() << std::endl;
     for (const Book& b : vec_books) {
@@ -102,7 +93,6 @@ int main() {
         std::cout << b.description() << std::endl;
     }
 
-    // Проверяем добавление книг в библиотеку и удаление по индексу.
     Library lib;
     lib.add(Book("War and Peace", "Leo Tolstoy", 1869, 1225));
     lib.add(Book("1984", "George Orwell", 1949, 328));
