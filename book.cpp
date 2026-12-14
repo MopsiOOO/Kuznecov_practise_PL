@@ -4,6 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// Поля инициализируются до входа в тело конструктора. std::move разрешает
+// перемещение строк из локальных параметров; проверяем уже заполненные поля.
+// При исключении готового Book не будет, а созданные строковые поля разрушатся.
 Book::Book(std::string title, std::string author, int year)
     : title_(std::move(title))
     , author_(std::move(author))
@@ -36,6 +39,8 @@ void Book::returnBook() {
     is_available_ = true;
 }
 
+// Число переводим в строку через to_string; ?: выбирает текст по флагу.
+// Метод возвращает строку, а решение о выводе в cout остаётся у вызывающего кода.
 std::string Book::getInfo() const {
     return "Title: " + title_
         + ", Author: " + author_
@@ -43,6 +48,9 @@ std::string Book::getInfo() const {
         + ", Status: " + (is_available_ ? "Available" : "Checked Out");
 }
 
+// std::time получает момент времени, localtime переводит его в местную дату.
+// tm_year хранит число лет с 1900, поэтому для календарного года прибавляем 1900.
+// Проверка указателя нужна до обращения ->tm_year.
 bool Book::isValidData(std::string title, std::string author, int year) {
     if (title.empty() || author.empty()) {
         return false;

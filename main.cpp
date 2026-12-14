@@ -8,12 +8,15 @@ int main() {
     Book nineteenEightyFour("1984", "Д. Оруэлл", 1949);
 
     std::cout << warAndPeace.getInfo() << std::endl;
+    // До вызова статус Available; после него getInfo() прочитает уже false.
     warAndPeace.checkout();
     std::cout << warAndPeace.getInfo() << std::endl;
     warAndPeace.returnBook();
     std::cout << warAndPeace.getInfo() << std::endl;
     std::cout << nineteenEightyFour.getInfo() << std::endl;
 
+    // Исключение из конструктора попадёт в ближайший catch этого типа.
+    // После catch выполнение продолжится со следующего блока main.
     try {
         Book invalidYear("Некорректная книга", "А. Автор", 3000);
         std::cout << "Ошибка: исключение не выброшено!" << std::endl;
