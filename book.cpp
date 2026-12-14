@@ -1,13 +1,17 @@
 #include "book.h"
 
 #include <stdexcept>
+// Эти константы доступны только внутри book.cpp. Верхний год здесь фиксирован
+// в исходнике: значение 2026 также будет отклонено, хотя это реальный год.
 namespace {
 constexpr int kMinYear = 1450;
 constexpr int kMaxYear = 2025;
 constexpr int kClassicCutoffYear = 1975;
 }
 
-// Создаёт доступную книгу и проверяет её данные перед завершением конструктора.
+// Поля инициализируются до входа в тело конструктора. std::move разрешает
+// перемещение строк из локальных параметров; проверяем уже заполненные поля.
+// При исключении готового Book не будет, а созданные строковые поля разрушатся.
 Book::Book(std::string title, std::string author, int year, int pages)
     : title_(std::move(title))
     , author_(std::move(author))
@@ -21,63 +25,55 @@ Book::Book(std::string title, std::string author, int year, int pages)
     }
 }
 
-// Геттер названия книги.
 std::string Book::title() const {
     return title_;
 }
-// Геттер имени автора.
 std::string Book::author() const {
     return author_;
 }
-// Геттер года издания.
 int Book::year() const {
     return year_;
 }
-// Геттер количества страниц.
 int Book::pages() const {
     return pages_;
 }
-// Возвращает true, если книгу можно выдать.
 bool Book::isAvailable() const {
     return is_available_;
 }
-// Помечает книгу как выданную.
 void Book::checkout() {
     is_available_ = false;
 }
-// Снова делает книгу доступной.
 void Book::returnBook() {
     is_available_ = true;
 }
-// Сеттер названия. Проверяет, что новое название непустое, и затем сохраняет его.
+// Вместе с новым названием валидатор получает остальные текущие поля.
+// Присваивание стоит после проверки, поэтому пустое название не попадёт в объект.
 void Book::updateTitle(std::string new_title) {
     if (!isValidData(new_title, author_, year_, pages_)) {
         throw std::invalid_argument("Invalid title: must be non-empty.");
     }
     title_ = std::move(new_title);
 }
-// Сеттер автора. Сохраняет новое имя после проверки, что оно непустое.
 void Book::updateAuthor(std::string new_author) {
     if (!isValidData(title_, new_author, year_, pages_)) {
         throw std::invalid_argument("Invalid author: must be non-empty.");
     }
     author_ = std::move(new_author);
 }
-// Сеттер года. Принимает год от 1450 до 2025 включительно.
 void Book::updateYear(int new_year) {
     if (!isValidData(title_, author_, new_year, pages_)) {
         throw std::invalid_argument("Invalid year: must be between 1450 and 2025.");
     }
     year_ = new_year;
 }
-// Сеттер количества страниц. Принимает только положительное число.
 void Book::updatePages(int new_pages) {
     if (!isValidData(title_, author_, year_, new_pages)) {
         throw std::invalid_argument("Invalid pages: must be greater than 0.");
     }
     pages_ = new_pages;
 }
-// Валидатор. Проверяет непустые название и автора, год 1450–2025 и положительное число страниц.
+// const std::string& позволяет проверить строки без копирования.
+// Правила этой версии: непустые строки, год 1450..2025, страницы > 0.
 bool Book::isValidData(const std::string& title, const std::string& author,
                        int year, int pages) const {
     if (title.empty() || author.empty()) {
@@ -88,7 +84,8 @@ bool Book::isValidData(const std::string& title, const std::string& author,
     }
     return pages > 0;
 }
-// Собирает данные книги и статус выдачи в одну строку.
+// Свободная функция использует публичные геттеры: доступ к private ей не нужен.
+// Ссылка const Book& позволяет читать исходную книгу без копирования всего Book.
 std::string formatBookInfo(const Book& book) {
     return "Title: " + book.title()
         + ", Author: " + book.author()
@@ -96,18 +93,17 @@ std::string formatBookInfo(const Book& book) {
         + ", Pages: " + std::to_string(book.pages())
         + ", Status: " + (book.isAvailable() ? "Available" : "Checked Out");
 }
-// Считает классикой книги, изданные до 1975 года.
 bool isClassic(const Book& book) {
     return book.year() < kClassicCutoffYear;
 }
-// Делит число страниц на темп чтения. При неположительном темпе выбрасывает исключение.
+// Проверка темпа стоит перед делением. Приведение к double сохраняет дробную
+// часть: 1225 / 50 для int дало бы 24, а здесь результат равен 24.5.
 double readingTime(int pages, int pages_per_day) {
     if (pages_per_day <= 0) {
         throw std::invalid_argument("pages_per_day must be greater than 0.");
     }
     return static_cast<double>(pages) / pages_per_day;
 }
-// Сравнивает годы издания. Более ранний год означает более старую книгу.
 bool isOlder(const Book& first, const Book& second) {
     return first.year() < second.year();
 }
