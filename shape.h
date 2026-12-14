@@ -4,22 +4,19 @@
 #include <string>
 #include <iostream>
 
-// Абстрактный интерфейс для площади, периметра и названия фигуры.
+// Чисто виртуальные методы (= 0) делают Shape абстрактным: объект Shape
+// создать нельзя. Наследники обязаны задать формулы площади и периметра.
 class Shape {
 public:
-    // Виртуальный деструктор позволяет удалить фигуру через указатель Shape*.
+    // Нужен для delete s, когда Shape* указывает на Circle:
+    // сначала выполнится деструктор Circle, затем базовая часть Shape.
     virtual ~Shape() = default;
-    // Даёт общий интерфейс расчёта площади для всех фигур.
     virtual double area() const = 0;
-    // Даёт общий интерфейс расчёта периметра для всех фигур.
     virtual double perimeter() const = 0;
-    // Возвращает название типа фигуры.
     virtual std::string name() const = 0;
-    // Собирает название, площадь и периметр фигуры в строку.
     virtual std::string describe() const;
 };
 
-// Выводит описание фигуры в переданный поток.
 std::ostream& operator<<(std::ostream& os, const Shape& s);
 
 #endif // SHAPE_H
