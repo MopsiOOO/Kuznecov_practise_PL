@@ -5,27 +5,32 @@
 библиотека и геометрические фигуры.
 
 Каждая практическая находится в отдельной ветке. Откройте ветку, чтобы
-увидеть её исходный код и пояснения к программе.
+увидеть её исходный код и разбор в README: устройство классов, ход выполнения,
+примеры значений и ограничения конкретной реализации. Комментарии рядом с кодом
+поясняют важные механизмы: передачу параметров, выбор перегрузок, виртуальные
+вызовы и алгоритмы контейнеров.
 
 ## Ветки и темы
 
 | Ветка | Тема | Файлы реализации |
 |---|---|---|
-| `main` | Практика 1: класс `Book`, конструктор, валидация данных через исключения | `book.cpp` |
-| `practise-2` | Геттеры/сеттеры, свободные функции `formatBookInfo`, `isClassic` | `book.cpp` |
-| `practise-3` | Передача объектов по значению, ссылке и указателю | `book.cpp` |
-| `practise-4` | Наследование: класс `RareBook` от `Book` | `book.cpp`, `rarebook.cpp` |
-| `practise-5` | Полиморфизм: класс `Ebook`, виртуальные методы, `override` | `book.cpp`, `ebook.cpp`, `rarebook.cpp` |
-| `practise-6` | Класс `Vector2D`: перегрузка методов и операторов | `vector2d.cpp` |
-| `practise-7` | Абстрактные классы: `Shape` → `Circle`, `Rectangle`, `Triangle`; `Vector3D` | `shape.cpp`, `circle.cpp`, `rectangle.cpp`, `triangle.cpp`, `vector2d.cpp`, `vector3d.cpp` |
-| `practise-8` | `std::array` и `std::vector`: класс `Library` с динамическим хранилищем | `book.cpp`, `library.cpp` |
-| `practise-9` | Алгоритмы STL: сортировка, поиск и удаление по условию в `Library` | `book.cpp`, `library.cpp` |
+| [practise-1](https://github.com/MopsiOOO/Kuznecov_practise_PL/blob/practise-1/README.md) | Практика 1: класс `Book`, конструктор, валидация данных через исключения | `book.cpp` |
+| [practise-2](https://github.com/MopsiOOO/Kuznecov_practise_PL/blob/practise-2/README.md) | Геттеры/сеттеры, свободные функции `formatBookInfo`, `isClassic` | `book.cpp` |
+| [practise-3](https://github.com/MopsiOOO/Kuznecov_practise_PL/blob/practise-3/README.md) | Передача объектов по значению, ссылке и указателю | `book.cpp` |
+| [practise-4](https://github.com/MopsiOOO/Kuznecov_practise_PL/blob/practise-4/README.md) | Наследование: класс `RareBook` от `Book` | `book.cpp`, `rarebook.cpp` |
+| [practise-5](https://github.com/MopsiOOO/Kuznecov_practise_PL/blob/practise-5/README.md) | Полиморфизм: класс `Ebook`, виртуальные методы, `override` | `book.cpp`, `ebook.cpp`, `rarebook.cpp` |
+| [practise-6](https://github.com/MopsiOOO/Kuznecov_practise_PL/blob/practise-6/README.md) | Класс `Vector2D`: перегрузка методов и операторов | `vector2d.cpp` |
+| [practise-7](https://github.com/MopsiOOO/Kuznecov_practise_PL/blob/practise-7/README.md) | Абстрактные классы: `Shape` → `Circle`, `Rectangle`, `Triangle`; `Vector3D` | `shape.cpp`, `circle.cpp`, `rectangle.cpp`, `triangle.cpp`, `vector2d.cpp`, `vector3d.cpp` |
+| [practise-8](https://github.com/MopsiOOO/Kuznecov_practise_PL/blob/practise-8/README.md) | `std::array` и `std::vector`: класс `Library` с динамическим хранилищем | `book.cpp`, `library.cpp` |
+| [practise-9](https://github.com/MopsiOOO/Kuznecov_practise_PL/blob/practise-9/README.md) | Алгоритмы STL: сортировка, поиск и удаление по условию в `Library` | `book.cpp`, `library.cpp` |
 
 ## Проверки
 
-В разделе **Actions** репозитория GitHub Actions автоматически собирает
-и запускает демонстрационную программу каждой ветки при пуше. Если код не
-компилируется, workflow отмечается как неуспешный.
+Workflow **Build and Run** из `main` собирает и запускает ветки,
+перечисленные в его matrix: `main` и `practise-2`…`practise-9`.
+В `practise-1` есть собственный **Practice 1 CI**: сборка и тесты текущего
+коммита на Ubuntu и Windows. В ветках 2–9 собственных workflow нет;
+один пуш в такую ветку сам по себе не запускает workflow из `main`.
 
 Для ветки `main` дополнительно есть unit-тесты класса `Book`
 (`tests/test_book.cpp`): workflow **Tests** собирает их, запускает и
@@ -53,8 +58,8 @@ g++ -std=c++17 -Wall -Wextra -pedantic book.cpp tests/test_book.cpp -o book_test
 ### 2. Склонируйте репозиторий
 
 ```bash
-git clone <ссылка-на-ваш-репозиторий>
-cd book-app
+git clone https://github.com/MopsiOOO/Kuznecov_practise_PL.git
+cd Kuznecov_practise_PL
 git switch practise-8
 ```
 
