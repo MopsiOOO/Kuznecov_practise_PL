@@ -3,21 +3,20 @@
 
 #include "book.h"
 
-// Компаратор для сортировки книг по числу страниц.
+// operator() позволяет вызывать экземпляр класса как функцию cmp(a,b).
+// true означает, что a должен стоять раньше b. Строгий < даёт false для равных.
 class CompareByPages {
 public:
-    // Сравнивает книги по числу страниц.
     bool operator()(const Book& a, const Book& b) const {
         return a.pages() < b.pages();
     }
 };
 
-// Компаратор с настраиваемым направлением сортировки по году.
+// Флаг направления хранится в объекте функтора. Это альтернативный пример:
+// текущий Library::sortByYear использует лямбду и этот класс не вызывает.
 class CompareByYear {
 public:
-    // Сохраняет направление сравнения годов.
     CompareByYear(bool ascending) : ascending_(ascending) {}
-    // Сравнивает годы в сохранённом направлении.
     bool operator()(const Book& a, const Book& b) const {
         return ascending_ ? a.year() < b.year() : a.year() > b.year();
     }

@@ -6,31 +6,33 @@
 
 #include "book_comparators.h"
 
-// Создаёт пустую библиотеку.
 Library::Library() {
 }
-// Добавляет копию книги в конец вектора.
+// push_back копирует книгу в vector, потому что параметр — const Book&.
+// Исходная книга остаётся у вызывающего кода.
 void Library::add(const Book& book) {
     books_.push_back(book);
 }
-// Удаляет книгу по индексу, если индекс входит в границы вектора.
+// Сначала проверяем индекс, затем получаем итератор begin()+id.
+// erase уменьшает size и сдвигает все последующие элементы на одну позицию.
 void Library::remove(int id) {
     if (id >= 0 && id < static_cast<int>(books_.size())) {
         books_.erase(books_.begin() + id);
     }
 }
-// Возвращает количество книг в библиотеке.
 size_t Library::size() const {
     return books_.size();
 }
 
-// Выводит книги от последней к первой.
+// Обратные итераторы меняют порядок обхода, но не расположение книг в vector.
+// ++it движется к предыдущему элементу обычного порядка; rend не разыменовываем.
 void Library::printReverse(std::ostream& os) const {
     for (auto it = books_.rbegin(); it != books_.rend(); ++it) {
         os << it->description() << "\n";
     }
 }
-// Возвращает копию первой книги. Пустая библиотека вызывает исключение.
+// В пустом vector begin()==end(): разыменование недопустимо.
+// После проверки возвращается копия Book, а не ссылка на элемент.
 Book Library::first() const {
     if (books_.empty()) {
         throw std::out_of_range("Library is empty");
@@ -38,18 +40,18 @@ Book Library::first() const {
     return *books_.begin();
 }
 
-// Сортирует книги по году, направление задаётся параметром ascending.
+// Диапазон [begin,end) включает все книги; end указывает за последнюю.
+// [ascending] сохраняет копию флага внутри лямбды. Сортировка меняет vector,
+// но порядок книг с одинаковым годом std::sort не гарантирует.
 void Library::sortByYear(bool ascending) {
     std::sort(books_.begin(), books_.end(),
               [ascending](const Book& a, const Book& b) {
                   return ascending ? a.year() < b.year() : a.year() > b.year();
               });
 }
-// Сортирует книги по возрастанию числа страниц.
 void Library::sortByPages() {
     std::sort(books_.begin(), books_.end(), CompareByPages());
 }
-// Сортирует книги по названию в лексикографическом порядке.
 void Library::sortByTitle() {
     std::sort(books_.begin(), books_.end(),
               [](const Book& a, const Book& b) {
@@ -57,7 +59,8 @@ void Library::sortByTitle() {
               });
 }
 
-// Возвращает индекс первого точного совпадения названия или -1.
+// find_if возвращает первый подходящий итератор или end. Сначала проверяем
+// отсутствие, затем distance даёт индекс в текущем (возможно отсортированном) vector.
 int Library::findByTitle(const std::string& title) const {
     auto it = std::find_if(books_.begin(), books_.end(),
                            [title](const Book& b) { return b.title() == title; });
@@ -66,7 +69,8 @@ int Library::findByTitle(const std::string& title) const {
     }
     return static_cast<int>(std::distance(books_.begin(), it));
 }
-// Собирает книги с указанным автором в новую библиотеку.
+// Повторяем поиск в оставшейся части диапазона. После совпадения нужен ++it:
+// иначе find_if снова найдёт ту же книгу и цикл не продвинется. result хранит копии.
 Library Library::findByAuthor(const std::string& author) const {
     Library result;
     auto it = books_.begin();
@@ -78,33 +82,37 @@ Library Library::findByAuthor(const std::string& author) const {
     }
     return result;
 }
-// Собирает книги, изданные между from и to включительно.
+// copy_if копирует совпадения в result. back_inserter добавляет их через
+// push_back, поэтому не требуется заранее менять размер пустого result.books_.
 Library Library::findByYearRange(int from, int to) const {
     Library result;
     std::copy_if(books_.begin(), books_.end(), std::back_inserter(result.books_),
                  [from, to](const Book& b) { return b.year() >= from && b.year() <= to; });
     return result;
 }
-// Считает книги, которые сейчас доступны для выдачи.
 std::size_t Library::countAvailable() const {
     return std::count_if(books_.begin(), books_.end(),
                          [](const Book& b) { return b.isAvailable(); });
 }
 
-// Удаляет все книги указанного автора.
+// remove_if уплотняет оставшиеся книги и возвращает новый логический конец.
+// Размер vector пока прежний; erase удаляет хвост и только тогда уменьшает size.
+// Состояние объектов в хвосте до erase не используется.
 void Library::removeByAuthor(const std::string& author) {
     auto it = std::remove_if(books_.begin(), books_.end(),
                              [author](const Book& b) { return b.author() == author; });
     books_.erase(it, books_.end());
 }
-// Удаляет из библиотеки все выданные книги.
+// Условие удаления — отрицание isAvailable(): true получает выданная книга.
+// Как и выше, для физического удаления нужна пара remove_if + erase.
 void Library::removeUnavailable() {
     auto it = std::remove_if(books_.begin(), books_.end(),
                              [](const Book& b) { return !b.isAvailable(); });
     books_.erase(it, books_.end());
 }
 
-// Выводит описания книг библиотеки в переданный поток.
+// friend-объявление разрешает читать private books_. Константная ссылка
+// исключает копирование всей библиотеки; возвращаем os для цепочки вывода.
 std::ostream& operator<<(std::ostream& os, const Library& lib) {
     for (auto it = lib.books_.begin(); it != lib.books_.end(); ++it) {
         os << it->description() << "\n";

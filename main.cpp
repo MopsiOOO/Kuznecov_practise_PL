@@ -5,7 +5,6 @@
 #include "book.h"
 #include "library.h"
 
-// Проверяет алгоритмы сортировки, поиска, подсчёта и удаления.
 int main() {
     Library lib;
     lib.add(Book("Dune", "Frank Herbert", 1965, 412));
@@ -16,7 +15,6 @@ int main() {
     lib.add(Book("Foundation", "Isaac Asimov", 1951, 255));
 
     std::cout << lib << std::endl;
-    // Проверяем обратный обход и доступ к первому элементу.
     lib.printReverse(std::cout);
     std::cout << "first: " << lib.first().description() << std::endl;
 
@@ -27,7 +25,6 @@ int main() {
         std::cerr << "Поймано исключение: " << e.what() << std::endl;
     }
 
-    // Сортируем по году, страницам и названию, затем меняем направление сортировки.
     lib.sortByYear();
     std::cout << lib << std::endl;
     lib.sortByPages();
@@ -40,7 +37,6 @@ int main() {
     lib.sortByYear(false);
     std::cout << lib << std::endl;
 
-    // Проверяем поиск точного названия, автора и диапазона лет.
     std::cout << "index of 1984: " << lib.findByTitle("1984") << std::endl;
     std::cout << "index of nonexistent book: " << lib.findByTitle("Unknown Book") << std::endl;
 
@@ -50,15 +46,14 @@ int main() {
     Library range = lib.findByYearRange(1900, 1950);
     std::cout << range << std::endl;
 
-    // Добавляем выданную книгу для проверки подсчёта доступных книг.
     Book checkedOut("Solaris", "Stanislaw Lem", 1961, 204);
     checkedOut.checkout();
+    // В vector попадёт копия уже выданной Solaris: теперь книг 7, доступных 6.
     lib.add(checkedOut);
     std::cout << "total: " << lib.size() << ", available: " << lib.countAvailable() << std::endl;
 
     std::cout << lib << std::endl;
     std::cout << "size: " << lib.size() << std::endl;
-    // Проверяем удаление книг по автору и по состоянию выдачи.
     lib.removeByAuthor("George Orwell");
     std::cout << lib << std::endl;
     std::cout << "size: " << lib.size() << std::endl;
